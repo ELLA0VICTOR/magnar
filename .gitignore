@@ -1,0 +1,22 @@
+# Only the game, its server, its tests, its art and these pages belong in the repository.
+/*
+!/src/
+!/server/
+!/data/
+!/tests/
+!/tools/
+!/media/
+!/build.mjs
+!/package.json
+!/package-lock.json
+!/wrangler.jsonc
+!/wrangler.live.jsonc
+!/README.md
+!/CREDITS.md
+!/LICENSE
+!/.gitignore
+!/.gitattributes
+!/.dev.vars.example
+node_modules/
+.wrangler/
+*.log

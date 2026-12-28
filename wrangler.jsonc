@@ -1,0 +1,12 @@
+// The practice version, on Pi Testnet. The real version is wrangler.live.jsonc.
+{
+  "name": "magnar-test",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": ["/new", "/note", "/room/*", "/find", "/api/*", "/validation-key.txt"] },
+  "durable_objects": { "bindings": [{ "name": "ROOM", "class_name": "Room" }, { "name": "HALL", "class_name": "Hall" }, { "name": "PAYMENTS", "class_name": "Payments" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }, { "tag": "v2", "new_sqlite_classes": ["Hall", "Payments"] }],
+  "vars": { "PI_NETWORK": "testnet", "PI_PAGE": "https://magnar3943.pinet.com", "CHAIN": "https://api.testnet.minepi.com" },
+  // Only our own lines are kept. Without this every press would be a line in the log, and that allowance is shared with the other apps.
+  "observability": { "enabled": true, "logs": { "enabled": true, "invocation_logs": false } }
+}
