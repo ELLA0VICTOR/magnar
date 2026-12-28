@@ -1,0 +1,2 @@
+// how much thinking each picture costs, without the drawing itself
+const { open } = require('./play.cjs'); (async () => { const p = await open({ w: 844, h: 390, draw: false }), G = p.G; G.start(); p.step(200); let t = process.hrtime.bigint(), n = 1500; for (let i = 0; i < n; i++) { if (i % 11 === 0) G.pad.L = 1; if (i % 50 === 0) G.pad.H = 1; p.step(1); if (G.S.screen === 'end') G.start(); } console.log('code per picture', (Number(process.hrtime.bigint() - t) / 1e6 / n).toFixed(2), 'ms on this computer', p.errors.slice(0, 2)); process.exit(0); })();
