@@ -37,6 +37,6 @@ export function tape(s) { if (typeof s !== 'string' || s.length > 40000 || !/^[A
 // One object per payment, named "pay:<id>".
 export class Payments extends DurableObject {
   constructor(ctx, env) { super(ctx, env); this.till = new Till({ store: ctx.storage, pi: piApi(env), chain: chainApi(env.CHAIN), network: network(env), mayPay: (n, i) => hall(env).mayPay(n, i), paid: o => hall(env).paid(o) }); }
-  approve(id, me) { return this.till.approve(id, me); }
+  approve(id, me, seen) { return this.till.approve(id, me, seen); }
   complete(id, txid) { return this.till.complete(id, txid); }
 }

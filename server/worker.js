@@ -8,7 +8,7 @@ const ID = /^[\w-]{6,80}$/, TX = /^[a-f0-9]{64}$/i, pay = (env, id) => env.PAYME
 const json = (o, status = 200) => new Response(JSON.stringify(o), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store' } });
 
 // The numbers of the phone test. Only what is on this list is written down, cut to size: no names, no addresses.
-const NUMBERS = ['w', 'h', 'dpr', 'cores', 'mem', 'pi', 'ms', 'visit', 'cached', 'kb', 'secs', 'fps', 'low', 'long', 'sharp', 'light', 'asked', 'heap', 'ping', 'high', 'server', 'fixes', 'deepest', 'waits', 'wait', 'sent', 'steps', 'bad', 'odd', 'matched', 'away', 'aways', 'row', 'win', 'seat', 't', 'ended', 'sound', 'turned'];
+const NUMBERS = ['w', 'h', 'dpr', 'cores', 'mem', 'pi', 'ms', 'visit', 'cached', 'kb', 'secs', 'fps', 'low', 'long', 'sharp', 'light', 'asked', 'heap', 'ping', 'high', 'server', 'fixes', 'deepest', 'waits', 'wait', 'sent', 'steps', 'bad', 'odd', 'matched', 'away', 'aways', 'row', 'win', 'seat', 't', 'ended', 'sound', 'turned', 'opened', 'approved', 'signed', 'confirmed', 'tries'];
 const clean = o => { const r = {}; if (!o || typeof o !== 'object') return r; for (const k of ['phone', 'model', 'line', 'who', 'foe', 'why']) if (typeof o[k] === 'string') r[k] = o[k].replace(/[^\w .,()+-]/g, '').slice(0, 60); for (const k of NUMBERS) if (Number.isFinite(o[k])) r[k] = Math.round(o[k] * 100) / 100; return r; };
 const log = (what, o) => console.log(NAME, what, JSON.stringify(o));
 
@@ -16,7 +16,7 @@ export default {
   async fetch(req, env) {
     const url = new URL(req.url), from = req.headers.get('Origin'), ours = !from || from === url.origin || (env.ALLOWED || '').split(',').includes(from);
     if (url.pathname === '/new') { if (req.method !== 'POST') return json({ error: 'POST only' }, 405); if (!ours) return json({ error: 'not from here' }, 403); return json({ code: code() }); }
-    if (url.pathname === '/note') { if (req.method !== 'POST') return json({ error: 'POST only' }, 405); if (!ours) return json({ error: 'not from here' }, 403); const s = await req.text(); let o; try { o = s.length < 1200 ? JSON.parse(s) : null; } catch { } if (!o || !['menu', 'solo', 'cut'].includes(o.kind)) return json({ error: 'bad note' }, 400); log(o.kind, clean(o)); return new Response(null, { status: 204 }); }
+    if (url.pathname === '/note') { if (req.method !== 'POST') return json({ error: 'POST only' }, 405); if (!ours) return json({ error: 'not from here' }, 403); const s = await req.text(); let o; try { o = s.length < 1200 ? JSON.parse(s) : null; } catch { } if (!o || !['menu', 'solo', 'cut', 'pay'].includes(o.kind)) return json({ error: 'bad note' }, 400); log(o.kind, clean(o)); return new Response(null, { status: 204 }); }
     if (url.pathname === '/validation-key.txt') return env.VALIDATION_KEY ? new Response(env.VALIDATION_KEY.trim(), { headers: { 'content-type': 'text/plain' } }) : new Response('Not found', { status: 404 });
     if (url.pathname === '/find') { if (req.headers.get('Upgrade') !== 'websocket') return json({ error: 'websocket only' }, 426); if (!ours) return json({ error: 'not from here' }, 403); return hall(env).fetch(req); }
     if (url.pathname.startsWith('/api/')) return ours ? api(req, env, url.pathname.slice(5)) : json({ error: 'not from here' }, 403);
@@ -36,8 +36,8 @@ async function api(req, env, what) {
     if (what !== 'pi/enter' && !env.PI_NETWORK_API_KEY) return json({ ok: false, why: 'Buying with Pi is not switched on here yet.' }, 503);   // signing in needs no key, only paying does
     // Needs no sign-in: it only finishes a payment that Pi itself confirms, for the person who made it.
     if (what === 'pi/complete') return ID.test(b.id || '') && (!b.txid || TX.test(b.txid)) ? json(await pay(env, b.id).complete(b.id, b.txid)) : json({ ok: false, why: 'bad' }, 400);
-    const t = (req.headers.get('authorization') || '').match(/^Bearer ([\w.\-~+/=]{10,2000})$/)?.[1], me = t && await piApi(env).me(t).catch(() => null); if (!me?.uid) return json({ ok: false, why: 'Please sign in with Pi again.' }, 401);   // Pi says who is calling. Nothing the phone says about itself is used.
-    if (what === 'pi/enter') return json(await hall(env).enter({ uid: me.uid, username: me.username }, String(b.key || ''))); if (what === 'pi/approve') return ID.test(b.id || '') ? json(await pay(env, b.id).approve(b.id, { uid: me.uid, username: me.username })) : json({ ok: false, why: 'bad' }, 400);
+    const t = (req.headers.get('authorization') || '').match(/^Bearer ([\w.\-~+/=]{10,2000})$/)?.[1], asked = t && what === 'pi/approve' && ID.test(b.id || '') ? piApi(env).get(b.id).catch(() => null) : null, me = t && await piApi(env).me(t).catch(() => null); if (!me?.uid) return json({ ok: false, why: 'Please sign in with Pi again.' }, 401);   // Pi says who is calling. Nothing the phone says about itself is used.
+    if (what === 'pi/enter') return json(await hall(env).enter({ uid: me.uid, username: me.username }, String(b.key || ''))); if (what === 'pi/approve') return ID.test(b.id || '') ? json(await pay(env, b.id).approve(b.id, { uid: me.uid, username: me.username }, await asked)) : json({ ok: false, why: 'bad' }, 400);
   } catch (e) { console.log(NAME, 'step failed', what, e.name, String(e.message).slice(0, 120)); return json({ ok: false, wait: true, why: 'No answer. Please try again.' }, 502); } return json({ error: 'nothing here' }, 404);
 }
 

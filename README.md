@@ -168,7 +168,9 @@ State on 28 December 2026.
 | Leaving, a third phone, a locked phone, a bad line | Pass on a computer |
 | Gear | At most 58 wins of 100 for full gear against none |
 | Sign-in and shop | Pass against a **pretend** Pi on a computer: buying, stopping a payment, upgrades and boosts |
-| Real Pi sign-in and payment | **Not tested yet.** Paying is switched off on both sites until the wallet and key are connected |
+| Pi sign-in and payment with Test Pi | Works in Pi Browser: signed in and bought an item on December 28, 2026. The payment was slow, so the steps after it were shortened that day. The new speed is not measured yet |
+| Payment with real Pi | **Not tested yet** |
+| Announcer and the end of a fight | Pass: every line is heard, none cuts off another, and each word is on screen while it is said |
 | Speed on real phones | Not measured yet |
 
 ## Architecture

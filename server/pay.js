@@ -18,17 +18,19 @@ const no = why => ({ ok: false, why });
 export class Till {
   constructor(d) { this.d = d; this.line = Promise.resolve(); }
   next(job) { const r = this.line.then(job); this.line = r.catch(() => { }); return r; }
-  approve(id, me) { return this.next(async () => {
-    const { store, pi, network } = this.d, p = await pi.get(id), bad = problem(p, { id, network }); if (bad) return no(bad); if (p.user_uid !== me.uid) return no('This payment belongs to someone else');
+  // seen: what Pi just told our own server about this payment, asked while it was still finding out who is calling.
+  approve(id, me, seen) { return this.next(async () => {
+    const { store, pi, network } = this.d, p = seen || await pi.get(id), bad = problem(p, { id, network }); if (bad) return no(bad); if (p.user_uid !== me.uid) return no('This payment belongs to someone else');
     const old = await store.get('rec'), item = p.metadata.item; if (!old?.uid) { const wrong = await this.d.mayPay(me.username, item); if (wrong) return no(wrong); }
     // The price is written down now, so a later change of prices can never spoil a payment that is under way.
     await store.put('rec', { ...old, uid: me.uid, username: me.username, item, pi: old?.pi || price(p) }); if (!p.status.developer_approved) { const a = await pi.approve(id); if (!a?.status?.developer_approved) return no('Pi did not accept the approval'); } return { ok: true };
   }); }
   complete(id, txid) { return this.next(async () => {
     const { store, pi, chain, network, paid } = this.d, rec = await store.get('rec'); if (!rec?.uid) return no('This payment was never approved here'); if (rec.result) return rec.result;
-    let p = await pi.get(id); if (!p?.status || p.identifier !== id) return no('Pi does not know this payment'); if (p.status.cancelled || p.status.user_cancelled) return no('This payment was cancelled');
-    if (!p.status.developer_completed) { if (!txid) return no('No transaction yet'); if (p.transaction && p.transaction.txid !== txid) return no('Wrong transaction'); await pi.complete(id, txid); p = await pi.get(id); }
-    const tx = p?.transaction?.txid ? await chain(p.transaction.txid) : null, said = settled(p, tx, { id, uid: rec.uid, network, item: rec.item, pi: rec.pi }); if (said === 'not-finished' || said === 'not-on-chain') return { ok: false, wait: true, why: 'Not confirmed yet', said };
+    // Pi and the chain are asked at the same moment. Both answers are still needed, and settled() compares them.
+    const early = txid ? chain(txid).catch(() => null) : null; let p = await pi.get(id); if (!p?.status || p.identifier !== id) return no('Pi does not know this payment'); if (p.status.cancelled || p.status.user_cancelled) return no('This payment was cancelled');
+    if (!p.status.developer_completed) { if (!txid) return no('No transaction yet'); if (p.transaction && p.transaction.txid !== txid) return no('Wrong transaction'); const done = await pi.complete(id, txid); p = done?.status && done.identifier === id ? done : await pi.get(id); }
+    const on = p?.transaction?.txid, first = await early, tx = !on ? null : first?.id === on && first.successful === true ? first : await chain(on), said = settled(p, tx, { id, uid: rec.uid, network, item: rec.item, pi: rec.pi }); if (said === 'not-finished' || said === 'not-on-chain') return { ok: false, wait: true, why: 'Not confirmed yet', said };
     if (said) { const result = { ok: false, why: said, said }; await store.put('rec', { ...rec, result }); return result; }
     const given = await paid({ id, username: rec.username, item: rec.item, pi: rec.pi }); if (!given?.ok) return { ok: false, wait: true, why: 'Paid. Handing it over' }; const result = { ok: true, item: rec.item }; await store.put('rec', { ...rec, txid: p.transaction.txid, result }); return result;
   }); }
