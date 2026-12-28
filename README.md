@@ -395,6 +395,7 @@ magnar/
 ├── tools/                    Python that made the fighters, court and sound
 ├── tests/                    Every check named above
 ├── media/                    Pictures for this page
+├── pages/                    Privacy and terms
 ├── build.mjs                 Makes the page and its parts
 ├── wrangler.jsonc            Testnet settings
 ├── wrangler.live.jsonc       Mainnet settings

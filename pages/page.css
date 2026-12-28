@@ -1,0 +1,7 @@
+@font-face{font-family:Reggae;src:url(/fonts/Reggae-One-400.woff2)}@font-face{font-family:Zen;font-weight:500;src:url(/fonts/Zen-Kaku-Gothic-New-500.woff2)}@font-face{font-family:Zen;font-weight:700;src:url(/fonts/Zen-Kaku-Gothic-New-700.woff2)}
+*{box-sizing:border-box}html{background:#120e0d;color:#efe5d2;font:500 18px/1.6 Zen,sans-serif;-webkit-text-size-adjust:100%}body{margin:0}
+header{background:#c93a22;border-bottom:10px solid #120e0d;box-shadow:0 3px 0 #efe5d2}header div,main{max-width:760px;margin:0 auto;padding:22px max(22px,env(safe-area-inset-right)) 22px max(22px,env(safe-area-inset-left))}
+header a{font:400 26px/1 Reggae;text-transform:uppercase;color:#efe5d2;text-decoration:none}
+h1{font:400 clamp(38px,9vw,60px)/1.05 Reggae;text-transform:uppercase;margin:34px 0 8px}h2{font:700 23px/1.3 Zen;color:#cfa368;margin:38px 0 6px}p{margin:0 0 14px}.day{color:#b9a793}.lead{font-size:21px;line-height:1.5}
+ul{margin:0 0 14px;padding-left:22px}li{margin:0 0 7px}li::marker{color:#c93a22}b{font-weight:700}main a{color:#cfa368;text-underline-offset:4px}
+nav{display:flex;flex-wrap:wrap;gap:12px;margin:46px 0 30px}nav a{background:#efe5d2;color:#120e0d;font-weight:700;text-decoration:none;padding:12px 26px;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%)}a:focus-visible{outline:3px solid #efe5d2;outline-offset:3px}

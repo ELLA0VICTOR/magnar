@@ -6,6 +6,7 @@
 !/tests/
 !/tools/
 !/media/
+!/pages/
 !/build.mjs
 !/package.json
 !/package-lock.json

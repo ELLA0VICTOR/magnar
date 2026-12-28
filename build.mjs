@@ -9,6 +9,8 @@ const put = (n, v) => { const s = `MAGNAR_PART(${JSON.stringify(n)},${JSON.strin
 put('court', { bin: zip('court.bin'), pics: Object.fromEntries([['courtp', 'court'], ['far', 'far'], ['floor', 'floor'], ['wet', 'wet']].map(([k, f]) => [k, b64(rd(f + '.webp'))])) }); for (const n of ['korr', 'sefa', 'kesh', 'vara']) put(n, { bin: zip(n + '.bin'), meta: js(n + '.json'), pics: P.map(p => b64(rd(`${n}-${p}.webp`))) }); put('fx', b64(rd('fx.mp3'))); put('voice', b64(rd('voice.mp3'))); for (const n of ['menu', 'fight', 'last']) put(n, b64(rd(`mus_${n}.mp3`)));
 data.files = files; data.version = mark(code + files.korr + files.sefa + files.kesh + files.vara);
 fs.writeFileSync(OUT + '_headers', "/*\n  Content-Security-Policy: frame-ancestors 'self' https://*.pinet.com https://*.minepi.com\n/parts/*\n  Cache-Control: public, max-age=31536000, immutable\n");
+// The privacy and terms pages, with the game's own letters.
+fs.mkdirSync(OUT + 'fonts', { recursive: true }); for (const f of fs.readdirSync('pages')) fs.copyFileSync('pages/' + f, OUT + f); for (const n of ['Reggae-One-400', 'Zen-Kaku-Gothic-New-500', 'Zen-Kaku-Gothic-New-700']) fs.copyFileSync(D + `fonts/${n}.woff2`, OUT + `fonts/${n}.woff2`);
 fs.writeFileSync(OUT + 'index.html', `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>${NAME}</title>
 <meta name="claude:search" content="${NAME}, an early playable version of a 3D one-on-one fighting game. Four original fighters, Korr, Sefa, Kesh and Vara, in a mountain temple at dusk. HP, robes that tear, launches and air combos, dashes, blocking, a fury move and a finishing move. Real recorded sounds and music. Works with thumbs on a phone held sideways and with a keyboard.">
