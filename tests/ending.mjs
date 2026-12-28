@@ -3,7 +3,7 @@
 import { open, ready, wait, done } from './chrome.mjs';
 const what = process.argv[2] || 'finish', base = (process.argv[3] || 'http://localhost:8787').replace(/\/$/, ''), [me, foe] = { finish: ['korr', 'vara'], clean: ['sefa', 'kesh'], time: ['vara', 'korr'], wake: ['kesh', 'sefa'] }[what]; let bad = 0;
 const ok = (s, yes, more = '') => { if (!yes) bad++; console.log(yes ? 'ok  ' : 'FAIL', what + ':', s, more); };
-const o = await open({ url: base + '/', port: 9760 + ['finish', 'clean', 'time', 'wake'].indexOf(what), w: 860, h: 420, store: { me, foe, music: false } });
+const o = await open({ url: base + '/', port: 9760 + ['finish', 'clean', 'time', 'wake'].indexOf(what), w: +process.env.W || 860, h: +process.env.H || 420, store: { me, foe, music: false } });
 try {
   await ready(o); await o.until(`MagnarGame.view.data.${foe} && MagnarGame.view.data.${me}`); await o.fight(); await o.until('MagnarGame.sound.buf.voice', 30000, 'the voice'); await o.until('MagnarGame.S.screen === "fight"'); await o.eval('MagnarGame.S.t = -27');
   await o.eval(`(() => { const G = MagnarGame, s = G.sound, a = s.c.createAnalyser(), b = new Float32Array(a.fftSize = 2048), speak = s.speak.bind(s), L = globalThis.__v = { said: [], loud: [], seen: {}, end: 0 }, now = () => performance.now() / 1000; s.voice.connect(a);
