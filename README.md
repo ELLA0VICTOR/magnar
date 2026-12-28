@@ -27,11 +27,16 @@
 
 <p align="center">
   <a href="https://magnar.deadletter.workers.dev">Play now</a> ·
+  <a href="https://youtu.be/ZA2hMbKKLV4">Watch the video (2:04)</a> ·
   <a href="#for-judges">For judges</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#architecture">Architecture</a> ·
   <a href="#getting-started">Getting started</a> ·
   <a href="#license">License</a>
+</p>
+
+<p align="center">
+  <a href="https://youtu.be/ZA2hMbKKLV4"><img src="media/cover.jpg" width="820" alt="The Magnar video: a live fighting game, made for Pi Browser" /></a>
 </p>
 
 <p align="center">
