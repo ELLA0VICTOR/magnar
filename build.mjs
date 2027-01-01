@@ -13,7 +13,6 @@ fs.writeFileSync(OUT + '_headers', "/*\n  Content-Security-Policy: frame-ancesto
 fs.mkdirSync(OUT + 'fonts', { recursive: true }); for (const f of fs.readdirSync('pages')) fs.copyFileSync('pages/' + f, OUT + f); for (const n of ['Reggae-One-400', 'Zen-Kaku-Gothic-New-500', 'Zen-Kaku-Gothic-New-700']) fs.copyFileSync(D + `fonts/${n}.woff2`, OUT + `fonts/${n}.woff2`);
 fs.writeFileSync(OUT + 'index.html', `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><title>${NAME}</title>
-<meta name="claude:search" content="${NAME}, an early playable version of a 3D one-on-one fighting game. Four original fighters, Korr, Sefa, Kesh and Vara, in a mountain temple at dusk. HP, robes that tear, launches and air combos, dashes, blocking, a fury move and a finishing move. Real recorded sounds and music. Works with thumbs on a phone held sideways and with a keyboard.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <style>
 ${[['Reggae', 400, 'Reggae-One-400'], ['Zen Kaku', 500, 'Zen-Kaku-Gothic-New-500'], ['Zen Kaku', 700, 'Zen-Kaku-Gothic-New-700'], ['Zen Kaku', 900, 'Zen-Kaku-Gothic-New-900']].map(([f, w, n]) => `@font-face{font-family:"${f}";font-weight:${w};src:url(data:font/woff2;base64,${b64(rd(`fonts/${n}.woff2`))}) format("woff2")}`).join('\n')}
